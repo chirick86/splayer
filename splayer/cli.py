@@ -1,8 +1,19 @@
 import argparse
 import sys
-from .auth import setup, authenticate
-from .device import get_current, get_last, force_current
-from .player import play, pause, toggle, next_track, previous_track, set_volume, change_volume, print_volume
+
+from . import __version__
+from .auth import authenticate, setup
+from .device import force_current, get_current, get_last
+from .player import (
+    change_volume,
+    next_track,
+    pause,
+    play,
+    previous_track,
+    print_volume,
+    set_volume,
+    toggle,
+)
 from .catalog import (
     parse_spotify_reference,
     print_default_search,
@@ -20,14 +31,10 @@ from .playlist import (
     add_track_to_playlist,
     add_album_to_playlist,
     add_uris_to_playlist,
-    add_to_active_playlist,
     add_current_track_to_playlist,
     set_default_playlist,
     play_playlist,
 )
-
-
-VERSION = "0.1.0"
 
 
 def cmd_play(args):
@@ -68,10 +75,7 @@ def cmd_search(args):
         parsed = parse_spotify_reference(query)
 
         if parsed:
-            if parsed["source"] == "url":
-                print_uri_lookup(parsed["uri"])
-            else:
-                print_uri_lookup(query)
+            print_uri_lookup(parsed["uri"])
         else:
             print_default_search(query)
 
@@ -110,17 +114,13 @@ def cmd_list(args):
     elif args.default:
         set_default_playlist(args.default)
     elif args.add:
-        if args.playlist:
-            add_track_to_playlist(args.playlist, args.add)
-        else:
-            add_to_active_playlist(args.add)
+        add_track_to_playlist(args.playlist, args.add)
     elif args.add_album:
         add_album_to_playlist(args.playlist, args.add_album)
     elif args.tracks:
         print_playlist_tracks(args.tracks)
     elif args.add_uris:
-        uri_source = args.add_uris[0] if len(
-            args.add_uris) == 1 else args.add_uris
+        uri_source = args.add_uris[0] if len(args.add_uris) == 1 else args.add_uris
         add_uris_to_playlist(args.playlist, uri_source)
     elif args.add_current:
         add_current_track_to_playlist(args.add_current)
@@ -156,9 +156,6 @@ def cmd_device(args):
         print("No active device")
 
 
-# ----------------
-# MAIN FUNCTION
-# ----------------
 def main():
     parser = argparse.ArgumentParser(
         prog="splayer",
@@ -172,17 +169,14 @@ def main():
     parser.add_argument(
         "--version",
         action="version",
-        version=VERSION
+        version=f"%(prog)s {__version__}"
     )
     subparsers = parser.add_subparsers(dest="command")
 
     # ----------------
     # control
     # ----------------
-    p = subparsers.add_parser(
-        "play",
-        help="Start playback"
-    )
+    p = subparsers.add_parser("play", help="Start playback")
     p.set_defaults(func=cmd_play)
 
     p = subparsers.add_parser("pause", help="Pause playback")
@@ -211,9 +205,12 @@ def main():
     # ----------------
     p = subparsers.add_parser(
         "auth", aliases=["a"], help="Spotify authentication")
-    p.add_argument("--client-id", dest="client_id")
-    p.add_argument("--client-secret", dest="client_secret")
-    p.add_argument("--redirect-uri", dest="redirect_uri")
+    p.add_argument("--client-id", dest="client_id",
+                   help="Spotify app client ID")
+    p.add_argument("--client-secret", dest="client_secret",
+                   help="Spotify app client secret")
+    p.add_argument("--redirect-uri", dest="redirect_uri",
+                   help="Redirect URI registered in the Spotify app")
     p.set_defaults(func=cmd_auth)
 
     # ----------------
@@ -301,7 +298,6 @@ def main():
         "--add-current", metavar="PLAYLIST", help="Add the current track to a playlist")
     playlist_actions.add_argument(
         "--add-uris",
-        "-add-uris",
         nargs="+",
         metavar="URI|FILE",
         help="Add track URIs from a file path or inline sequence to the active or selected playlist",
@@ -335,8 +331,10 @@ def main():
     # ----------------
     p = subparsers.add_parser(
         "device", aliases=["d"], help="Device management")
-    p.add_argument("--last", action="store_true")
-    p.add_argument("--force", action="store_true")
+    p.add_argument("--last", action="store_true",
+                   help="Show the saved (forced) device")
+    p.add_argument("--force", action="store_true",
+                   help="Save the currently active device as the target device")
     p.set_defaults(func=cmd_device)
 
     args = parser.parse_args()

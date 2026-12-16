@@ -1,74 +1,55 @@
-from .spotify import get_client, ensure_device, spotify_call
+from .spotify import ensure_device, get_client, spotify_call
+
+
+def _playback_command(method_name):
+    sp = get_client()
+    spotify_call(getattr(sp, method_name), device_id=ensure_device())
 
 
 def play():
-    sp = get_client()
-    device = ensure_device()
-    if device:
-        spotify_call(sp.start_playback, device_id=device)
-    else:
-        spotify_call(sp.start_playback)
+    _playback_command("start_playback")
 
 
 def pause():
-    sp = get_client()
-    device = ensure_device()
-    if device:
-        spotify_call(sp.pause_playback, device_id=device)
-    else:
-        spotify_call(sp.pause_playback)
+    _playback_command("pause_playback")
+
+
+def next_track():
+    _playback_command("next_track")
+
+
+def previous_track():
+    _playback_command("previous_track")
 
 
 def toggle():
-    sp = get_client()
-    playback = sp.current_playback()
+    playback = spotify_call(get_client().current_playback)
     if playback and playback["is_playing"]:
         pause()
     else:
         play()
 
 
-def next_track():
-    sp = get_client()
-    device = ensure_device()
-    if device:
-        spotify_call(sp.next_track, device_id=device)
-    else:
-        spotify_call(sp.next_track)
-
-
-def previous_track():
-    sp = get_client()
-    device = ensure_device()
-    if device:
-        spotify_call(sp.previous_track, device_id=device)
-    else:
-        spotify_call(sp.previous_track)
-
-
 def set_volume(value):
     sp = get_client()
-    device = ensure_device()
-    spotify_call(sp.volume, value, device_id=device)
+    spotify_call(sp.volume, value, device_id=ensure_device())
+
+
+def _current_device():
+    playback = spotify_call(get_client().current_playback)
+    if not playback or not playback.get("device"):
+        print("No active device")
+        return None
+    return playback["device"]
 
 
 def change_volume(delta):
-    sp = get_client()
-    playback = sp.current_playback()
-
-    if not playback or not playback["device"]:
-        print("No active device")
-        return
-
-    set_volume(max(0, min(100, playback["device"]["volume_percent"] + delta)))
+    device = _current_device()
+    if device:
+        set_volume(max(0, min(100, device["volume_percent"] + delta)))
 
 
 def print_volume():
-    sp = get_client()
-    playback = sp.current_playback()
-
-    if not playback or not playback["device"]:
-        print("No active device")
-        return
-
-    print(f'Volume: {playback["device"]["volume_percent"]}%')
+    device = _current_device()
+    if device:
+        print(f'Volume: {device["volume_percent"]}%')

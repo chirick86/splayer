@@ -139,11 +139,6 @@ def print_playlist_tracks(playlist_ref):
         print(f'{index}. {artists} - {track["name"]}')
 
 
-def _chunked(items, size):
-    for index in range(0, len(items), size):
-        yield items[index:index + size]
-
-
 def _select_target_playlist(sp):
     current_context = get_current_playlist(sp=sp)
     current = get_playlist_info(
@@ -196,7 +191,7 @@ def add_track_to_playlist(playlist_ref, track_ref):
 
     track_uris = resolve_track_uris_for_add(track_ref, sp=sp)
 
-    for chunk in _chunked(track_uris, 100):
+    for chunk in chunked(track_uris, 100):
         spotify_call(sp.playlist_add_items, playlist["uri"], chunk)
 
     print(f'Added {len(track_uris)} track(s) to playlist: {playlist["name"]}')
@@ -213,7 +208,7 @@ def add_album_to_playlist(playlist_ref, album_ref):
     album_uri = resolve_spotify_uri(album_ref, "album", sp=sp)
     track_uris = resolve_track_uris_for_add(album_uri, sp=sp)
 
-    for chunk in _chunked(track_uris, 100):
+    for chunk in chunked(track_uris, 100):
         spotify_call(sp.playlist_add_items, playlist["uri"], chunk)
 
     print(
@@ -269,10 +264,6 @@ def add_uris_to_playlist(playlist_ref, uri_source):
     print()
 
     print(f'Added {len(track_uris)} track(s) to playlist: {playlist["name"]}')
-
-
-def add_to_active_playlist(track_ref):
-    add_track_to_playlist(None, track_ref)
 
 
 def add_current_track_to_playlist(playlist_ref):

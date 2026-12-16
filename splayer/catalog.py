@@ -248,17 +248,6 @@ def print_artist_search(reference):
         genres = artist.get("genres", [])
         if genres:
             print("Genres:", ", ".join(genres))
-
-        tracks = artist.get("tracks", {}).get("items", [])
-        if tracks:
-            print("Tracks:")
-            for index, track in enumerate(tracks, 1):
-                artists = ", ".join(a["name"]
-                                    for a in track.get("artists", []))
-                print(
-                    f'{index}. {track["name"]} - {artists} | URI: {track["uri"]}')
-        else:
-            print("Tracks: not provided by artist endpoint")
         return
 
     items = _search_items("artist", reference, sp=sp)

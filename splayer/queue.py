@@ -2,27 +2,26 @@ from .catalog import resolve_track_uris_for_add
 from .spotify import get_client, get_target_device, spotify_call
 
 
+def _format_track(track):
+    return f'{track["artists"][0]["name"]} - {track["name"]}'
+
+
 def show_queue():
-    sp = get_client()
-    queue = sp.queue()
+    queue = spotify_call(get_client().queue)
+    if not queue:
+        return
 
     current = queue.get("currently_playing")
-
-    if current:
-        print(f'Now: {current["artists"][0]["name"]} - {current["name"]}')
-    else:
-        print("Now: None")
+    print(f"Now: {_format_track(current)}" if current else "Now: None")
 
     items = queue.get("queue", [])
-
     if not items:
         print("Queue is empty")
         return
 
     print("\nQueue:")
-
     for i, track in enumerate(items, 1):
-        print(f'{i}. {track["artists"][0]["name"]} - {track["name"]}')
+        print(f"{i}. {_format_track(track)}")
 
 
 def add_queue(track_ref):
@@ -31,9 +30,6 @@ def add_queue(track_ref):
     track_uris = resolve_track_uris_for_add(track_ref, sp=sp)
 
     for track_uri in track_uris:
-        if device:
-            spotify_call(sp.add_to_queue, track_uri, device_id=device)
-        else:
-            spotify_call(sp.add_to_queue, track_uri)
+        spotify_call(sp.add_to_queue, track_uri, device_id=device)
 
-    print(f'Added {len(track_uris)} track(s) to queue')
+    print(f"Added {len(track_uris)} track(s) to queue")

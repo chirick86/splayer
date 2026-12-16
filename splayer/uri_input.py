@@ -3,9 +3,6 @@ from pathlib import Path
 from .catalog import ensure_spotify_uri
 
 
-_SCRIPT_DIR = Path(__file__).resolve().parent
-
-
 def _read_uri_file(file_path):
     uris = []
 
@@ -21,19 +18,7 @@ def _read_uri_file(file_path):
 
 def _resolve_uri_file(source):
     path = Path(source).expanduser()
-    candidates = []
-
-    if path.is_absolute():
-        candidates.append(path)
-    else:
-        candidates.append(_SCRIPT_DIR / path)
-        candidates.append(Path.cwd() / path)
-
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
-
-    return None
+    return path if path.is_file() else None
 
 
 def load_track_uris(source):

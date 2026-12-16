@@ -47,7 +47,6 @@ def get_status():
 
 
 def print_status():
-
     status = get_status()
 
     print(
@@ -64,9 +63,9 @@ def print_status():
 
     if status["track"]:
         track = status["track"]
-        print("Track:",f'{track["artist"]} - {track["name"]}')
+        print("Track:", f'{track["artist"]} - {track["name"]}')
         print(f'Track URI: {track["uri"]}')
-        print("Album:",track["album"])
+        print("Album:", track["album"])
     else:
         print("Track: None")
 

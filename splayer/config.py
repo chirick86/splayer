@@ -1,27 +1,41 @@
-import os
 import json
+import os
+from pathlib import Path
 
-APP_DIR = os.path.join(os.getenv("APPDATA"), "splayer")
-CONFIG_FILE = os.path.join(APP_DIR, "config.json")
-TOKEN_FILE = os.path.join(APP_DIR, "token.cache")
+
+def _app_dir():
+    appdata = os.getenv("APPDATA")
+    if appdata:
+        return Path(appdata) / "splayer"
+
+    xdg_config = os.getenv("XDG_CONFIG_HOME")
+    base = Path(xdg_config) if xdg_config else Path.home() / ".config"
+    return base / "splayer"
+
+
+APP_DIR = _app_dir()
+CONFIG_FILE = APP_DIR / "config.json"
+TOKEN_FILE = APP_DIR / "token.cache"
+
 
 def ensure_dir():
-    if not os.path.exists(APP_DIR):
-        os.makedirs(APP_DIR)
+    APP_DIR.mkdir(parents=True, exist_ok=True)
+
 
 def load_config():
-    if not os.path.exists(CONFIG_FILE):
+    if not CONFIG_FILE.exists():
         return {}
 
-    with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+    with CONFIG_FILE.open("r", encoding="utf-8") as f:
         return json.load(f)
+
 
 def save_config(data):
     ensure_dir()
 
-    with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+    with CONFIG_FILE.open("w", encoding="utf-8") as f:
         json.dump(data, f, indent=4)
-        
+
 
 def update_config(data):
     config = load_config()
